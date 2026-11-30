@@ -204,8 +204,7 @@ jobs:
                 --target ${{ env.DBT_TARGET }} \
                 --state ./target_remote \
                 --profiles-dir . \
-                --selector models_to_clone_to_tst \
-                --exclude leaning_dummy_model+
+                --selector models_to_clone_to_tst
 
               # 2. Full-refresh dei modelli incrementali modificati in TST
               dbt build \
@@ -215,8 +214,7 @@ jobs:
                 --full-refresh \
                 --state ./target_remote \
                 --profiles-dir . \
-                --selector modified_incrementals \
-                --exclude leaning_dummy_model+
+                --selector modified_incrementals
 
             elif [ "${{ env.DBT_TARGET }}" == "qa" ]; then
 
@@ -227,8 +225,7 @@ jobs:
                 --defer \
                 --state ./target_remote \
                 --profiles-dir . \
-                --selector modified_incrementals \
-                --exclude leaning_dummy_model+
+                --selector modified_incrementals
 
             fi
 
@@ -241,7 +238,7 @@ jobs:
               --state ./target_remote \
               --profiles-dir . \
               --select state:modified+ \
-              --exclude leaning_dummy_model+
+              --exclude tag:exclude_from_pr
 
           else
             echo "Manifest remoto non trovato: esecuzione build completa"
@@ -249,7 +246,7 @@ jobs:
               --target ${{ env.DBT_TARGET }} \
               --fail-fast \
               --profiles-dir . \
-              --exclude leaning_dummy_model+
+              --exclude tag:exclude_from_pr
           fi
 
       # Copia del catalogo temporaneo qa_pr_<NUM> nel catalogo qa permanente condiviso
