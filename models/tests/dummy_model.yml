@@ -3,6 +3,8 @@ version: 2
 models:
   - name: dummy_model
     description: dummy_model
+    config:
+      tags: ['exclude_from_pr']
     data_tests:
       - primary_key_check:
           primary_key_list: ['product_id']
