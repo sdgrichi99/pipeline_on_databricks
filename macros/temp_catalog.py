@@ -68,13 +68,13 @@ def main():
         retry_count = 0
         while retry_count < max_retries:
             result = w.statement_execution.get_statement(response.statement_id)
-            status_str = result.status.value if hasattr(result.status, 'value') else str(result.status)
+            status_str = result.state.value if hasattr(result.state, 'value') else str(result.state)
             if status_str in ["SUCCEEDED", "FAILED", "CANCELED"]:
                 break
             time.sleep(1)
             retry_count += 1
 
-        status_str = result.status.value if hasattr(result.status, 'value') else str(result.status)
+        status_str = result.state.value if hasattr(result.state, 'value') else str(result.state)
         if status_str != "SUCCEEDED":
             raise Exception(f"Query fallita con status: {status_str}")
 
