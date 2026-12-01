@@ -57,9 +57,25 @@ def main():
         print(f"eliminazione temp catalog: {catalog_name}")
 
     try:
+        import time
+
         response = w.statement_execution.execute_statement(
             statement=query, warehouse_id=warehouse_id
         )
+
+        # Aspetta il completamento della query
+        max_retries = 30
+        retry_count = 0
+        while retry_count < max_retries:
+            result = w.statement_execution.get_statement(response.statement_id)
+            if result.status in ["SUCCEEDED", "FAILED", "CANCELED"]:
+                break
+            time.sleep(1)
+            retry_count += 1
+
+        if result.status != "SUCCEEDED":
+            raise Exception(f"Query fallita con status: {result.status}")
+
         print(
             f"Operazione '{args.action}' completata con successo sul catalogo {catalog_name}!"
         )
