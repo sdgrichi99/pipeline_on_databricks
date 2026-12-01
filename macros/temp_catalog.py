@@ -57,9 +57,9 @@ def main():
         print(f"eliminazione temp catalog: {catalog_name}")
 
     try:
-        response = w.statement_execution.execute_statement(
-            statement=query, warehouse_id=warehouse_id, disposition="INLINE"
-        )
+        from databricks.sdk.service.sql import EndpointConfPair
+
+        result = w.statement_execution.execute_statement(statement=query, warehouse_id=warehouse_id)
         print(
             f"Operazione '{args.action}' completata con successo sul catalogo {catalog_name}!"
         )
