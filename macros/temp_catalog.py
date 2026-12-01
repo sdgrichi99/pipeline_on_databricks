@@ -68,13 +68,15 @@ def main():
         retry_count = 0
         while retry_count < max_retries:
             result = w.statement_execution.get_statement(response.statement_id)
-            if result.status in ["SUCCEEDED", "FAILED", "CANCELED"]:
+            status_str = result.status.value if hasattr(result.status, 'value') else str(result.status)
+            if status_str in ["SUCCEEDED", "FAILED", "CANCELED"]:
                 break
             time.sleep(1)
             retry_count += 1
 
-        if result.status != "SUCCEEDED":
-            raise Exception(f"Query fallita con status: {result.status}")
+        status_str = result.status.value if hasattr(result.status, 'value') else str(result.status)
+        if status_str != "SUCCEEDED":
+            raise Exception(f"Query fallita con status: {status_str}")
 
         print(
             f"Operazione '{args.action}' completata con successo sul catalogo {catalog_name}!"
