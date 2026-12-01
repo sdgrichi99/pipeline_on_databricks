@@ -28,3 +28,6 @@ selectors:
               indirect_selection: cautious
             - method: package # ensure only rnd_integrated_data_dw models are selected
               value: this
+        - exclude:
+          - method: tag
+            value: exclude_from_pr
