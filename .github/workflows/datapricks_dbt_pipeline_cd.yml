@@ -52,7 +52,7 @@ jobs:
       - name: Run dbt Build in Production
         run: |
           echo "Esecuzione dbt build sul catalogo di Produzione (workspace_prd)..."
-          dbt build --target prd --profiles-dir . --exclude leaning_dummy_model+
+          dbt build --target prd --profiles-dir . --exclude tag:exclude_from_pr
 
       - name: Upload Manifest to Databricks Volume
         if: success()
