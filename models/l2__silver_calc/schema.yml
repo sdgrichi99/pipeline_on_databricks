@@ -9,6 +9,11 @@ models:
     agg_time_dimension: order_date
 
     # Dimensioni calcolate con SQL: non esistono come colonne nella tabella
+    # i campi discount_rate e line_revenue_gross sono usati presenti nel modello fact_orders
+    #comando da utilizzare: 
+    #mf query --metrics total_revenue,total_quantity --group-by order_line__line_type --explain
+    #comando da utilizzare per giorno. metric time prende il valore indicato in 'agg_time_dimension'
+    #mf query --metrics total_revenue_daily_zero --group-by metric_time__day --explain
     derived_semantics:
       dimensions:
         # Esempio semplice: vero o falso da una sola colonna

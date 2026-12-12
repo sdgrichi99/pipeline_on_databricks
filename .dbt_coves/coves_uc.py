@@ -6,6 +6,7 @@ Si usa come dbt-coves, dalla radice del progetto, per esempio:
 
 Si appoggia a un metodo interno di dbt-coves (provato con la 1.12.4):
 dopo un aggiornamento va ricontrollato.
+
 Esempio comando generazione source.yml + modello sql e modello yml:
 python .dbt_coves/coves_uc.py generate sources --database workspace_prd 
     --schemas landing --select-relations factory_details_cliente 
