@@ -1,0 +1,129 @@
+version: 2
+
+models:
+  - name: fact_orders
+    description: Fatti ordini, una riga per riga d'ordine
+    semantic_model:
+      enabled: true
+      name: orders
+    agg_time_dimension: order_date
+
+    # Dimensioni calcolate con SQL: non esistono come colonne nella tabella
+    derived_semantics:
+      dimensions:
+        # Esempio semplice: vero o falso da una sola colonna
+        - name: is_discounted
+          type: categorical
+          label: Riga scontata
+          expr: "discount_rate > 0"
+
+        # Esempio più complesso: più condizioni su due colonne
+        - name: line_type
+          type: categorical
+          label: Tipo di riga
+          expr: >
+            case
+              when discount_rate > 0 and line_revenue_gross >= 1000 then 'Grande scontata'
+              when discount_rate > 0 then 'Piccola scontata'
+              when line_revenue_gross >= 1000 then 'Grande a prezzo pieno'
+              else 'Piccola a prezzo pieno'
+            end
+
+    columns:
+      - name: fact_order_key
+        data_tests: [unique, not_null]
+        entity:
+          type: primary
+          name: order_line
+
+      - name: cliente_id
+        entity:
+          type: foreign
+          name: customer
+
+      - name: order_date
+        granularity: day
+        dimension:
+          type: time
+
+      - name: payment_status
+        dimension:
+          type: categorical
+
+      - name: payment_method
+        dimension:
+          type: categorical
+
+    metrics:
+      - name: total_revenue
+        description: Ricavo netto totale
+        label: Ricavo netto
+        type: simple
+        agg: sum
+        expr: line_revenue_net
+
+      - name: total_quantity
+        description: Unità vendute
+        label: Unità vendute
+        type: simple
+        agg: sum
+        expr: quantity
+
+      - name: total_orders
+        description: Numero di ordini distinti
+        label: Ordini
+        type: simple
+        agg: count_distinct
+        expr: ordine_id
+
+      - name: total_revenue_daily
+        description: Ricavo netto per giorno sul calendario completo, vuoto nei giorni senza vendite
+        label: Ricavo netto giornaliero
+        type: simple
+        agg: sum
+        expr: line_revenue_net
+        join_to_timespine: true
+        fill_nulls_with: 0  # ignorato da dbt 1.12.8
+
+      - name: total_revenue_daily_zero
+        description: Ricavo netto per giorno, con zero nei giorni senza vendite
+        label: Ricavo netto giornaliero (con zeri)
+        type: derived
+        expr: coalesce(total_revenue_daily, 0)
+        input_metrics:
+          - name: total_revenue_daily
+
+  - name: dim_clients
+    description: Anagrafica clienti
+    semantic_model:
+      enabled: true
+      name: customers
+
+    columns:
+      - name: cliente_id
+        data_tests: [unique, not_null]
+        entity:
+          type: primary
+          name: customer
+
+      - name: segment
+        dimension:
+          type: categorical
+
+      - name: country
+        dimension:
+          type: categorical
+
+      - name: city
+        dimension:
+          type: categorical
+
+  - name: dim_time
+    description: Calendario completo, usato come time spine di MetricFlow
+    time_spine:
+      standard_granularity_column: date_key
+
+    columns:
+      - name: date_key
+        granularity: day
+        data_tests: [unique, not_null]
