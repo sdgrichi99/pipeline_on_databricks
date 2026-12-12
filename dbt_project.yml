@@ -48,6 +48,8 @@ models:
     l3__data_package:
       +materialized: view
       +schema: l3__data_package
+    metric_view_db:
+      +schema: metric_view_db
     
 
   elementary:
