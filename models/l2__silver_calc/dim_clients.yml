@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: dim_clients
+    description: Anagrafica clienti
+    semantic_model:
+      enabled: true
+      name: customers
+
+    columns:
+      - name: cliente_id
+        data_tests: [unique, not_null]
+        entity:
+          type: primary
+          name: customer
+
+      - name: segment
+        dimension:
+          type: categorical
+
+      - name: country
+        dimension:
+          type: categorical
+
+      - name: city
+        dimension:
+          type: categorical
