@@ -1,0 +1,5 @@
+version: 2
+
+models:
+  - name: mv_orders_daily
+    description: "Metric view del ricavo netto sul calendario completo"
