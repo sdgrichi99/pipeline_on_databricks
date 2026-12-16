@@ -13,6 +13,12 @@ python .dbt_coves/coves_uc.py generate sources --database workspace_prd
     --sources-destination "target/coves/sources.yml" 
     --models-destination "target/coves/{{relation}}.sql" 
     --model-props-destination "target/coves/{{relation}}.yml"
+#python .dbt_coves/coves_uc. py generate sources 
+#--database workspace_prd --schemas landing 
+#--sources-destination "models/l1__bronze/sources.yml" 
+#--select-relations <model_name> to select a model name in the schema. otherwise, by omitting it, we selectall the models
+#--models-destination "models/l1__bronze/{{relation}}__l1__bronze.sql" 
+#--model-props-destination "models/l1__bronze/{{relation}}__l1__bronze.yml"
 """
 
 import sys
