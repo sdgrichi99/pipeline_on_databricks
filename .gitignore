@@ -9,3 +9,6 @@ generate_yml.py
 profiles.yml
 target_remote
 bulk_loading_snowflake.sql
+file_json/generate_test_json.py
+file_json/adding file csv - data loader.ipynb
+/proposte
