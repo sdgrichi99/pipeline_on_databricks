@@ -15,6 +15,12 @@ models:
     #comando da utilizzare per giorno. metric time prende il valore indicato in 'agg_time_dimension'
     #mf query --metrics total_revenue_daily_zero --group-by metric_time__day --explain
     derived_semantics:
+      entities:
+        # Stessa chiave composta di dim_clients
+        - name: customer
+          type: foreign
+          expr: "azienda_id || '|' || cliente_id"
+
       dimensions:
         # Esempio semplice: vero o falso da una sola colonna
         - name: is_discounted
@@ -41,11 +47,6 @@ models:
           type: primary
           name: order_line
 
-      - name: cliente_id
-        entity:
-          type: foreign
-          name: customer
-
       - name: order_date
         granularity: day
         dimension:
@@ -70,7 +71,7 @@ models:
       - name: total_quantity
         description: Unità vendute
         label: Unità vendute
-        type: simple
+        type: simple #aggrega una colonna
         agg: sum
         expr: quantity
 
@@ -87,13 +88,63 @@ models:
         type: simple
         agg: sum
         expr: line_revenue_net
-        join_to_timespine: true
+        join_to_timespine: true #per ottenere anche i giorni in cui non ci sono vendite, si fa il join con la tabella dei giorni del calendario
         fill_nulls_with: 0  # ignorato da dbt 1.12.8
 
       - name: total_revenue_daily_zero
         description: Ricavo netto per giorno, con zero nei giorni senza vendite
         label: Ricavo netto giornaliero (con zeri)
-        type: derived
+        type: derived #calcola un'espressione a partire da un'altra metricaIlG
         expr: coalesce(total_revenue_daily, 0)
         input_metrics:
           - name: total_revenue_daily
+
+      # ---------- RATIO ----------
+      - name: average_order_value
+        description: Valore medio di un ordine
+        type: ratio
+        numerator: total_revenue
+        denominator: total_orders
+
+      - name: discounted_revenue_share
+        description: Quota di fatturato venduta con sconto
+        type: ratio
+        numerator:
+          name: total_revenue
+          filter: "{{ Dimension('order_line__is_discounted') }} = true"
+          alias: discounted_revenue
+        denominator: total_revenue
+
+      # ---------- CUMULATIVE ----------
+      - name: revenue_all_time
+        description: Fatturato progressivo dall'inizio
+        type: cumulative
+        input_metric: total_revenue
+
+      - name: revenue_month_to_date
+        description: Fatturato progressivo da inizio mese
+        type: cumulative
+        grain_to_date: month
+        input_metric: total_revenue
+
+      - name: revenue_last_7_days
+        description: Fatturato degli ultimi 7 giorni
+        type: cumulative
+        window: 7 days
+        input_metric: total_revenue
+
+      # ---------- CONVERSION ----------
+      - name: discounted_orders
+        description: Ordini con almeno una riga scontata
+        type: simple
+        agg: count_distinct
+        expr: "case when discount_rate > 0 then ordine_id end"
+
+      - name: order_to_discounted_order_30d
+        description: Quota di ordini seguiti, entro 30 giorni, da un ordine scontato dello stesso cliente
+        type: conversion
+        entity: customer
+        calculation: conversion_rate
+        base_metric: total_orders
+        conversion_metric: discounted_orders
+        window: 30 days

@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: int__client_details__l1__bronze
+    description: int__client_details__l1__bronze
+    columns:
+      - name: azienda_id
+        description: azienda_id
+        data_tests:
+          - not_null
+      - name: ordine_id
+        description: ordine_id
+        data_tests:
+          - not_null
+      - name: cliente_id
+        description: cliente_id
+        data_tests:
+          - not_null
+      - name: nome_cliente
+        description: nome_cliente
+      - name: cognome_cliente
+        description: cognome_cliente
+      - name: email_cliente
+        description: email_cliente
+      - name: indirizzo_paese
+        description: indirizzo_paese
+      - name: indirizzo_citta
+        description: indirizzo_citta
+      - name: tipologia_cliente
+        description: tipologia_cliente
+      - name: data_aggiornamento
+        description: data da cui valgono i dati anagrafici del cliente (data di business)
+        data_tests:
+          - not_null
+      - name: nome_file_origine
+        description: nome_file_origine
+      - name: file_loading_dtm
+        description: file_loading_dtm

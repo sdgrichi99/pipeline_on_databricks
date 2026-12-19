@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: factory_details_root_summaries__l1__bronze
+    description: "This is the table factory_details_root_summaries from the source landing"
+    columns:
+      - name: nome_file_origine
+        description: "nome_file_origine"
+      - name: file_loading_dtm
+        description: "file_loading_dtm"
+      - name: id_azienda
+        description: "id_azienda"
+      - name: azienda
+        description: "azienda"
+      - name: estrazione_timestamp
+        description: "estrazione_timestamp"

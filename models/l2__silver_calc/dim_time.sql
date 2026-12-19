@@ -1,22 +1,16 @@
--- Calendario completo: un giorno per riga, dalla prima all'ultima data di caricamento
+-- Calendario completo: un giorno per riga, dalla prima all'ultima data di business (ordini e aggiornamenti cliente)
 with clients as (
-    select * from {{ ref('client_details__l1__bronze') }}
+    select * from {{ ref('int__client_details__l1__bronze') }}
 ),
 
 orders as (
-    select * from {{ ref('order_details__l1__bronze') }}
-),
-
-payments as (
-    select * from {{ ref('payment_details__l1__bronze') }}
+    select * from {{ ref('factory_details_ordini__l1__bronze') }}
 ),
 
 load_dates as (
-    select cast(file_loading_dtm as date) as load_date from clients
+    select cast(data_aggiornamento as date) as load_date from clients
     union all
-    select cast(file_loading_dtm as date) as load_date from orders
-    union all
-    select cast(file_loading_dtm as date) as load_date from payments
+    select cast(data_ordine as date) as load_date from orders
 ),
 
 date_spine as (

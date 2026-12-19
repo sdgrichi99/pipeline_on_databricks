@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: dim_products
+    description: Storico SCD2 dell'anagrafica prodotti, una riga per versione
+    columns:
+      # hash di azienda_id, prodotto_id e valid_from: una riga per versione
+      - name: dim_product_key
+        data_tests: [unique, not_null]
+
+      - name: prodotto_id
+        data_tests: [not_null]
+
+      - name: azienda_id
+        data_tests: [not_null]
+
+      - name: valid_from
+        data_tests: [not_null]
+
+      - name: valid_to
+        data_tests: [not_null]
