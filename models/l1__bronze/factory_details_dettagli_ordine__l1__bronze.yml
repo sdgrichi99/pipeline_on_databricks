@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: factory_details_dettagli_ordine__l1__bronze
+    description: "This is the table factory_details_dettagli_ordine from the source landing"
+    columns:
+      - name: nome_file_origine
+        description: "nome_file_origine"
+      - name: file_loading_dtm
+        description: "file_loading_dtm"
+      - name: id_azienda
+        description: "id_azienda"
+      - name: ordine_id
+        description: "ordine_id"
+      - name: riga_id
+        description: "riga_id"
+      - name: prezzo_unitario
+        description: "prezzo_unitario"
+      - name: quantita
+        description: "quantita"
+      - name: sconto_applicato
+        description: "sconto_applicato"

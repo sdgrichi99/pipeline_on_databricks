@@ -1,0 +1,58 @@
+version: 2
+
+models:
+  - name: client_details_hist__l1__bronze
+    description: client_details_hist__l1__bronze
+    data_tests:
+      - primary_key_check:
+          arguments:
+            primary_key_list:
+              - azienda_id
+              - cliente_id
+              - dbt_valid_from_datetime
+          config:
+            severity: warn
+    columns:
+      - name: azienda_id
+        description: azienda_id
+        data_tests:
+          - not_null
+      - name: ordine_id
+        description: ordine_id
+        data_tests:
+          - not_null
+      - name: cliente_id
+        description: cliente_id
+        data_tests:
+          - not_null
+      - name: nome_cliente
+        description: nome_cliente
+      - name: cognome_cliente
+        description: cognome_cliente
+      - name: email_cliente
+        description: email_cliente
+      - name: indirizzo_paese
+        description: indirizzo_paese
+      - name: indirizzo_citta
+        description: indirizzo_citta
+      - name: tipologia_cliente
+        description: tipologia_cliente
+      - name: nome_file_origine
+        description: nome_file_origine
+      - name: file_loading_dtm
+        description: file_loading_dtm
+
+      - name: dbt_incremental_key
+        description: Hash di azienda_id e cliente_id
+        data_tests:
+          - not_null
+      - name: dbt_valid_from_datetime
+        description: Inizio validità della versione
+        data_tests:
+          - not_null
+      - name: dbt_inserted_datetime
+        description: Momento di inserimento della riga
+      - name: dbt_valid_to_datetime
+        description: Fine validità della versione
+        data_tests:
+          - not_null

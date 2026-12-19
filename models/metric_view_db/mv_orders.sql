@@ -8,13 +8,17 @@ source: {{ ref('fact_orders') }}
 joins:
   - name: customer
     source: {{ ref('dim_clients') }}
-    on: source.cliente_id = customer.cliente_id
+    on: >-
+      source.cliente_id = customer.cliente_id
+      and source.azienda_id = customer.azienda_id
+      and source.order_date >= cast(customer.valid_from as date)
+      and source.order_date < cast(dateadd(second, 1, customer.valid_to) as date)
 
 dimensions:
   - name: order_date
     expr: order_date
-    display_name: Data di caricamento
-    comment: Data di caricamento del file, non la data dell'ordine
+    display_name: Data ordine
+    comment: Data dell'ordine (data_ordine)
   - name: order_month
     expr: date_trunc('MONTH', order_date)
     display_name: Mese

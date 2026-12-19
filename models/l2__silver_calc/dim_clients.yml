@@ -2,17 +2,56 @@ version: 2
 
 models:
   - name: dim_clients
-    description: Anagrafica clienti
+    description: Storico SCD2 dell'anagrafica clienti, una riga per versione
     semantic_model:
       enabled: true
       name: customers
 
+    # dbt chiede comunque un'entità primaria: questa è solo un nome (una riga = una versione)
+    primary_entity: customer_version
+
+    # SCD type 2: un cliente ha una riga per versione, quindi la chiave è "natural" e non "primary".
+    # MetricFlow sceglie la versione con: inizio <= data ordine < fine (la fine è esclusa)
+    derived_semantics:
+      entities:
+        # Chiave composta: un codice cliente identifica il cliente solo dentro la sua azienda
+        - name: customer
+          type: natural
+          expr: "azienda_id || '|' || cliente_id"
+
+      dimensions:
+        # troncata al giorno perché order_date è una data
+        - name: validity_start
+          type: time
+          granularity: day
+          expr: "cast(valid_from as date)"
+          validity_params:
+            is_start: true
+
+        # valid_to + 1 secondo = inizio della versione successiva
+        - name: validity_end
+          type: time
+          granularity: day
+          expr: "cast(dateadd(second, 1, valid_to) as date)"
+          validity_params:
+            is_end: true
+
     columns:
-      - name: cliente_id
+      # hash di azienda_id, cliente_id e valid_from: una riga per versione
+      - name: dim_client_key
         data_tests: [unique, not_null]
-        entity:
-          type: primary
-          name: customer
+
+      - name: cliente_id
+        data_tests: [not_null]
+
+      - name: azienda_id
+        data_tests: [not_null]
+
+      - name: valid_from
+        data_tests: [not_null]
+
+      - name: valid_to
+        data_tests: [not_null]
 
       - name: segment
         dimension:
