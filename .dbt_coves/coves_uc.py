@@ -3,6 +3,7 @@ Lancia dbt-coves usando i commenti di Unity Catalog come descrizioni delle colon
 
 Si usa come dbt-coves, dalla radice del progetto, per esempio:
     python .dbt_coves/coves_uc.py generate properties -s nome_modello
+    python .dbt_coves/coves_uc.py generate properties --select path:models/l2/clinops
 
 Si appoggia a un metodo interno di dbt-coves (provato con la 1.12.4):
 dopo un aggiornamento va ricontrollato.
