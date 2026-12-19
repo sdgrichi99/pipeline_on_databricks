@@ -1,3 +1,6 @@
+{{ config(materialized='view') }}
+
+-- Copia 1:1 della sorgente, con le sole rinomine
 with source_data as (
     select * from {{ source('loading_data', 'factory_details_cliente')}}
 ),
@@ -13,9 +16,9 @@ final as (
         indirizzo_paese,
         indirizzo_citta,
         segmento as tipologia_cliente,
+        cast(data_aggiornamento as timestamp) as data_aggiornamento,
         nome_file_origine,
         file_loading_dtm
     from source_data
 )
---just to try pr1234
 select * from final

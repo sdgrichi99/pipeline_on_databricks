@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: int__product_details__l1__bronze
+    description: Copia 1:1 della tabella prodotto della landing, con le sole rinomine
+    columns:
+      - name: azienda_id
+        description: azienda_id
+        data_tests:
+          - not_null
+      - name: ordine_id
+        description: ordine_id
+      - name: riga_id
+        description: riga_id
+      - name: prodotto_id
+        description: prodotto_id
+        data_tests:
+          - not_null
+      - name: nome_prodotto
+        description: nome_prodotto
+      - name: categoria
+        description: categoria
+      - name: settore_id
+        description: settore_id
+      - name: nome_settore
+        description: nome_settore
+      - name: responsabile_settore
+        description: responsabile_settore
+      - name: data_aggiornamento
+        description: data da cui valgono gli attributi del prodotto (data di business)
+        data_tests:
+          - not_null
+      - name: nome_file_origine
+        description: nome_file_origine
+      - name: file_loading_dtm
+        description: file_loading_dtm

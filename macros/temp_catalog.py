@@ -1,6 +1,7 @@
 import argparse
 import os
 import sys
+import time
 from databricks.sdk import WorkspaceClient
 
 
@@ -57,12 +58,24 @@ def main():
         print(f"eliminazione temp catalog: {catalog_name}")
 
     try:
-        from databricks.sdk.service.sql import EndpointConfPair
+        from databricks.sdk.service.sql import StatementState
 
         result = w.statement_execution.execute_statement(statement=query, warehouse_id=warehouse_id)
+        while result.status.state in (StatementState.PENDING, StatementState.RUNNING):
+            time.sleep(2)
+            result = w.statement_execution.get_statement(result.statement_id)
+
+        if result.status.state != StatementState.SUCCEEDED:
+            error = result.status.error
+            detail = f"{error.error_code}: {error.message}" if error else str(result.status.state)
+            print(f"::error::'{args.action}' fallita sul catalogo {catalog_name} ({detail})")
+            sys.exit(1)
+
         print(
             f"Operazione '{args.action}' completata con successo sul catalogo {catalog_name}!"
         )
+    except SystemExit:
+        raise
     except Exception as e:
         print(f"::error::Errore durante l'esecuzione di '{args.action}': {str(e)}")
         sys.exit(1)

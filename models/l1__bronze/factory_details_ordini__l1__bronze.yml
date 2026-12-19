@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: factory_details_ordini__l1__bronze
+    description: "This is the table factory_details_ordini from the source landing"
+    columns:
+      - name: nome_file_origine
+        description: "nome_file_origine"
+      - name: file_loading_dtm
+        description: "file_loading_dtm"
+      - name: id_azienda
+        description: "id_azienda"
+      - name: ordine_id
+        description: "ordine_id"
+      - name: canale_vendita
+        description: "canale_vendita"
+      - name: data_ordine
+        description: "data_ordine"
+      - name: importo_totale
+        description: "importo_totale"
+      - name: valuta
+        description: "valuta"

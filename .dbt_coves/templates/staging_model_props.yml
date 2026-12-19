@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: {{ model.lower() }}__l1__{{ relation.schema.lower() }}
+    description: "{{ description or 'This is the table ' ~ relation.name.lower() ~ ' from the source ' ~ relation.schema }}"
+    columns:
+    {%- for cols in nested.values() %}
+      {%- for col in cols %}
+      - name: {{ cols[col]["id"] }}
+        description: "{{ cols[col]['description'] or cols[col]['id'] }}"
+      {%- endfor %}
+    {%- endfor %}
+    {%- for col in columns %}
+      - name: {{ col['id'] }}
+        description: "{{ col['description'] or col['id'] }}"
+    {%- endfor %}

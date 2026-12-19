@@ -1,0 +1,150 @@
+version: 2
+
+models:
+  - name: fact_orders
+    description: Fatti ordini, una riga per riga d'ordine
+    semantic_model:
+      enabled: true
+      name: orders
+    agg_time_dimension: order_date
+
+    # Dimensioni calcolate con SQL: non esistono come colonne nella tabella
+    # i campi discount_rate e line_revenue_gross sono usati presenti nel modello fact_orders
+    #comando da utilizzare: 
+    #mf query --metrics total_revenue,total_quantity --group-by order_line__line_type --explain
+    #comando da utilizzare per giorno. metric time prende il valore indicato in 'agg_time_dimension'
+    #mf query --metrics total_revenue_daily_zero --group-by metric_time__day --explain
+    derived_semantics:
+      entities:
+        # Stessa chiave composta di dim_clients
+        - name: customer
+          type: foreign
+          expr: "azienda_id || '|' || cliente_id"
+
+      dimensions:
+        # Esempio semplice: vero o falso da una sola colonna
+        - name: is_discounted
+          type: categorical
+          label: Riga scontata
+          expr: "discount_rate > 0"
+
+        # Esempio più complesso: più condizioni su due colonne
+        - name: line_type
+          type: categorical
+          label: Tipo di riga
+          expr: >
+            case
+              when discount_rate > 0 and line_revenue_gross >= 1000 then 'Grande scontata'
+              when discount_rate > 0 then 'Piccola scontata'
+              when line_revenue_gross >= 1000 then 'Grande a prezzo pieno'
+              else 'Piccola a prezzo pieno'
+            end
+
+    columns:
+      - name: fact_order_key
+        data_tests: [unique, not_null]
+        entity:
+          type: primary
+          name: order_line
+
+      - name: order_date
+        granularity: day
+        dimension:
+          type: time
+
+      - name: payment_status
+        dimension:
+          type: categorical
+
+      - name: payment_method
+        dimension:
+          type: categorical
+
+    metrics:
+      - name: total_revenue
+        description: Ricavo netto totale
+        label: Ricavo netto
+        type: simple
+        agg: sum
+        expr: line_revenue_net
+
+      - name: total_quantity
+        description: Unità vendute
+        label: Unità vendute
+        type: simple #aggrega una colonna
+        agg: sum
+        expr: quantity
+
+      - name: total_orders
+        description: Numero di ordini distinti
+        label: Ordini
+        type: simple
+        agg: count_distinct
+        expr: ordine_id
+
+      - name: total_revenue_daily
+        description: Ricavo netto per giorno sul calendario completo, vuoto nei giorni senza vendite
+        label: Ricavo netto giornaliero
+        type: simple
+        agg: sum
+        expr: line_revenue_net
+        join_to_timespine: true #per ottenere anche i giorni in cui non ci sono vendite, si fa il join con la tabella dei giorni del calendario
+        fill_nulls_with: 0  # ignorato da dbt 1.12.8
+
+      - name: total_revenue_daily_zero
+        description: Ricavo netto per giorno, con zero nei giorni senza vendite
+        label: Ricavo netto giornaliero (con zeri)
+        type: derived #calcola un'espressione a partire da un'altra metricaIlG
+        expr: coalesce(total_revenue_daily, 0)
+        input_metrics:
+          - name: total_revenue_daily
+
+      # ---------- RATIO ----------
+      - name: average_order_value
+        description: Valore medio di un ordine
+        type: ratio
+        numerator: total_revenue
+        denominator: total_orders
+
+      - name: discounted_revenue_share
+        description: Quota di fatturato venduta con sconto
+        type: ratio
+        numerator:
+          name: total_revenue
+          filter: "{{ Dimension('order_line__is_discounted') }} = true"
+          alias: discounted_revenue
+        denominator: total_revenue
+
+      # ---------- CUMULATIVE ----------
+      - name: revenue_all_time
+        description: Fatturato progressivo dall'inizio
+        type: cumulative
+        input_metric: total_revenue
+
+      - name: revenue_month_to_date
+        description: Fatturato progressivo da inizio mese
+        type: cumulative
+        grain_to_date: month
+        input_metric: total_revenue
+
+      - name: revenue_last_7_days
+        description: Fatturato degli ultimi 7 giorni
+        type: cumulative
+        window: 7 days
+        input_metric: total_revenue
+
+      # ---------- CONVERSION ----------
+      - name: discounted_orders
+        description: Ordini con almeno una riga scontata
+        type: simple
+        agg: count_distinct
+        expr: "case when discount_rate > 0 then ordine_id end"
+
+      - name: order_to_discounted_order_30d
+        description: Quota di ordini seguiti, entro 30 giorni, da un ordine scontato dello stesso cliente
+        type: conversion
+        entity: customer
+        calculation: conversion_rate
+        base_metric: total_orders
+        conversion_metric: discounted_orders
+        window: 30 days
