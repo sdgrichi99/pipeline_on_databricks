@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: dim_time
+    description: Calendario completo, usato come time spine di MetricFlow
+    time_spine:
+      standard_granularity_column: date_key
+
+    columns:
+      - name: date_key
+        granularity: day
+        data_tests: [unique, not_null]

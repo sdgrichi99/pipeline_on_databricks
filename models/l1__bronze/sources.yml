@@ -15,3 +15,131 @@ sources:
         description: "method of payment"
       - name: factory_details_prodotto
         description: "product details"
+  - name: landing
+    database: workspace_prd
+    schema: landing
+    tables:
+      - name: factory_details_prodotto
+        description: "factory_details_prodotto"
+        columns:
+          - name: nome_file_origine
+            description: "nome_file_origine"
+          - name: file_loading_dtm
+            description: "file_loading_dtm"
+          - name: id_azienda
+            description: "id_azienda"
+          - name: ordine_id
+            description: "ordine_id"
+          - name: riga_id
+            description: "riga_id"
+          - name: prodotto_id
+            description: "prodotto_id"
+          - name: settore_id
+            description: "settore_id"
+          - name: categoria
+            description: "categoria"
+          - name: nome_prodotto
+            description: "nome_prodotto"
+          - name: nome_settore
+            description: "nome_settore"
+          - name: responsabile_settore
+            description: "responsabile_settore"
+      - name: factory_details_root_summaries
+        description: "factory_details_root_summaries"
+        columns:
+          - name: nome_file_origine
+            description: "nome_file_origine"
+          - name: file_loading_dtm
+            description: "file_loading_dtm"
+          - name: id_azienda
+            description: "id_azienda"
+          - name: azienda
+            description: "azienda"
+          - name: estrazione_timestamp
+            description: "estrazione_timestamp"
+      - name: factory_details_pagamenti
+        description: "factory_details_pagamenti"
+        columns:
+          - name: nome_file_origine
+            description: "nome_file_origine"
+          - name: file_loading_dtm
+            description: "file_loading_dtm"
+          - name: id_azienda
+            description: "id_azienda"
+          - name: ordine_id
+            description: "ordine_id"
+          - name: transazione_id
+            description: "transazione_id"
+          - name: circuito
+            description: "circuito"
+          - name: importo_pagato
+            description: "importo_pagato"
+          - name: metodo_pagamento
+            description: "metodo_pagamento"
+          - name: stato_pagamento
+            description: "stato_pagamento"
+      - name: factory_details_ordini
+        description: "factory_details_ordini"
+        columns:
+          - name: nome_file_origine
+            description: "nome_file_origine"
+          - name: file_loading_dtm
+            description: "file_loading_dtm"
+          - name: id_azienda
+            description: "id_azienda"
+          - name: ordine_id
+            description: "ordine_id"
+          - name: canale_vendita
+            description: "canale_vendita"
+          - name: data_ordine
+            description: "data_ordine"
+          - name: importo_totale
+            description: "importo_totale"
+          - name: valuta
+            description: "valuta"
+      - name: factory_details_dettagli_ordine
+        description: "factory_details_dettagli_ordine"
+        columns:
+          - name: nome_file_origine
+            description: "nome_file_origine"
+          - name: file_loading_dtm
+            description: "file_loading_dtm"
+          - name: id_azienda
+            description: "id_azienda"
+          - name: ordine_id
+            description: "ordine_id"
+          - name: riga_id
+            description: "riga_id"
+          - name: prezzo_unitario
+            description: "prezzo_unitario"
+          - name: quantita
+            description: "quantita"
+          - name: sconto_applicato
+            description: "sconto_applicato"
+      - name: factory_details_cliente
+        description: "factory_details_cliente"
+        columns:
+          - name: nome_file_origine
+            description: "nome_file_origine"
+          - name: file_loading_dtm
+            description: "file_loading_dtm"
+          - name: id_azienda
+            description: "id_azienda"
+          - name: ordine_id
+            description: "ordine_id"
+          - name: cliente_id
+            description: "cliente_id"
+          - name: cognome
+            description: "cognome"
+          - name: data_aggiornamento
+            description: "data_aggiornamento"
+          - name: email
+            description: "email"
+          - name: indirizzo_citta
+            description: "indirizzo_citta"
+          - name: indirizzo_paese
+            description: "indirizzo_paese"
+          - name: nome
+            description: "nome"
+          - name: segmento
+            description: "segmento"

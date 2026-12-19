@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: factory_details_prodotto__l1__bronze
+    description: "This is the table factory_details_prodotto from the source landing"
+    columns:
+      - name: nome_file_origine
+        description: "nome_file_origine"
+      - name: file_loading_dtm
+        description: "file_loading_dtm"
+      - name: id_azienda
+        description: "id_azienda"
+      - name: ordine_id
+        description: "ordine_id"
+      - name: riga_id
+        description: "riga_id"
+      - name: prodotto_id
+        description: "prodotto_id"
+      - name: settore_id
+        description: "settore_id"
+      - name: categoria
+        description: "categoria"
+      - name: nome_prodotto
+        description: "nome_prodotto"
+      - name: nome_settore
+        description: "nome_settore"
+      - name: responsabile_settore
+        description: "responsabile_settore"

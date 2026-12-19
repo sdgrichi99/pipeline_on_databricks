@@ -20,7 +20,7 @@
           select table_name 
           from {{ source_catalog }}.information_schema.tables 
           where table_schema = '{{ schema_name }}'
-            and table_type not in ('VIEW')
+            and table_type in ('MANAGED', 'EXTERNAL')
         {% endset %}
         
         {% set table_results = run_query(tables_query) %}

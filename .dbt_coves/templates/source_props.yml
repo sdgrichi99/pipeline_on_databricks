@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: {{ relation.schema.lower() }}
+    {%- if source_database %}
+    database: {{ source_database }}
+    schema: {{ relation.schema }}
+    {%- endif %}
+    tables:
+      - name: {{ relation.name.lower() }}
+        description: "{{ description or relation.name.lower() }}"
+        columns:
+        {%- for col in columns %}
+          - name: {{ col['id'] }}
+            description: "{{ col['description'] or col['id'] }}"
+        {%- endfor %}

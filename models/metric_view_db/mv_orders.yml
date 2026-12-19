@@ -1,0 +1,5 @@
+version: 2
+
+models:
+  - name: mv_orders
+    description: "Metric view dei ricavi, unità e ordini per riga d'ordine"

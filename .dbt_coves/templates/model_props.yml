@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: {{ model.lower() }}
+    description: "{{ description or 'this is the model ' ~ model.lower() }}"
+    columns:
+    {%- for col in columns %}
+      - name: {{ col['id'] }}
+        description: "{{ col['description'] or col['id'] }}"
+    {%- endfor %}

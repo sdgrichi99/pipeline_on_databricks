@@ -1,0 +1,17 @@
+generate:
+  sources:
+    database: workspace_prd
+    sources_destination: "models/l1__bronze/sources.yml"
+    models_destination: "models/l1__bronze/{{relation}}.sql"
+    properties_destination: "models/l1__bronze/{{relation}}.yml"
+    update_strategy: ask
+    templates_folder: ".dbt_coves/templates"
+
+  properties:
+    destination: "{{model_folder_path}}/{{model_file_name}}.yml"
+    update_strategy: ask
+    models: "models/"
+    templates_folder: ".dbt_coves/templates"
+  
+  metadata:
+    database: workspace
