@@ -1,7 +1,7 @@
 {{ config(materialized='metric_view') }}
 
 version: 1.1
-comment: Ricavi, unità e ordini per riga d'ordine. Replica il semantic layer dbt (fact_orders.yml), esclusi cumulative, conversion e metriche su time spine.
+comment: Ricavi, unità e ordini per riga d'ordine. Replica il semantic layer dbt (fact_orders.yml), esclusi revenue_month_to_date e order_to_discounted_order_30d (non esprimibili qui); le metriche su time spine sono in mv_orders_daily.
 source: {{ ref('fact_orders') }}
 {#la source non accetta un alias#}
 
@@ -85,11 +85,15 @@ measures:
       - order: order_date
         range: cumulative
         semiadditive: last
-  - name: revenue_last_7_days
+  - name: revenue_prev_6_days
     expr: sum(line_revenue_net)
-    display_name: Ricavo ultimi 7 giorni
-    comment: Ricavo netto degli ultimi 7 giorni, giorno corrente incluso
+    display_name: Ricavo 6 giorni precedenti
+    comment: Ricavo netto dei 6 giorni precedenti, giorno corrente escluso (serve a revenue_last_7_days)
     window:
       - order: order_date
-        range: trailing 7 day
+        range: trailing 6 day
         semiadditive: last
+  - name: revenue_last_7_days
+    expr: coalesce(measure(revenue_prev_6_days), 0) + coalesce(sum(line_revenue_net), 0)
+    display_name: Ricavo ultimi 7 giorni
+    comment: Ricavo netto del giorno e dei 6 precedenti, come in MetricFlow
