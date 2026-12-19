@@ -1,7 +1,7 @@
 {{ config(materialized='metric_view') }}
 
 version: 1.1
-comment: Ricavi, unità e ordini per riga d'ordine. Replica il semantic layer dbt.
+comment: Ricavi, unità e ordini per riga d'ordine. Replica il semantic layer dbt (fact_orders.yml), esclusi cumulative, conversion e metriche su time spine.
 source: {{ ref('fact_orders') }}
 {#la source non accetta un alias#}
 
@@ -65,3 +65,31 @@ measures:
     expr: count(distinct ordine_id)
     display_name: Ordini
     comment: Numero di ordini distinti
+  - name: discounted_orders
+    expr: count(distinct case when discount_rate > 0 then ordine_id end)
+    display_name: Ordini scontati
+    comment: Ordini con almeno una riga scontata
+  - name: average_order_value
+    expr: sum(line_revenue_net) / nullif(count(distinct ordine_id), 0)
+    display_name: Valore medio ordine
+    comment: Ricavo netto diviso numero di ordini distinti
+  - name: discounted_revenue_share
+    expr: sum(line_revenue_net) filter (where discount_rate > 0) / nullif(sum(line_revenue_net), 0)
+    display_name: Quota ricavo scontato
+    comment: Quota del ricavo netto venduta con sconto
+  - name: revenue_all_time
+    expr: sum(line_revenue_net)
+    display_name: Ricavo progressivo
+    comment: Ricavo netto progressivo dall'inizio
+    window:
+      - order: order_date
+        range: cumulative
+        semiadditive: last
+  - name: revenue_last_7_days
+    expr: sum(line_revenue_net)
+    display_name: Ricavo ultimi 7 giorni
+    comment: Ricavo netto degli ultimi 7 giorni, giorno corrente incluso
+    window:
+      - order: order_date
+        range: trailing 7 day
+        semiadditive: last
